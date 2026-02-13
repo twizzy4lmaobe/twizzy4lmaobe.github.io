@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Edith 💖</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        background: radial-gradient(circle, #ffdde1, #ee9ca7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Georgia", serif;
+        overflow: hidden;
+    }
+
+    .heart, .petal {
+        position: absolute;
+        font-size: 22px;
+        opacity: 0.8;
+        animation: float linear infinite;
+        pointer-events: none;
+    }
+
+    .petal {
+        font-size: 18px;
+    }
+
+    @keyframes float {
+        from { transform: translateY(100vh) rotate(0deg); }
+        to { transform: translateY(-10vh) rotate(360deg); }
+    }
+
+    .card {
+        background: rgba(255,255,255,0.96);
+        padding: 35px;
+        border-radius: 25px;
+        box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+        text-align: center;
+        animation: fadeIn 2s ease;
+        max-width: 600px;
+        z-index: 10;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    h1 {
+        color: #b11226;
+        margin-bottom: 10px;
+    }
+
+    .countdown {
+        font-size: 1.1em;
+        color: #7a1b1b;
+        margin: 10px 0;
+    }
+
+    .buttons {
+        margin-top: 20px;
+    }
+
+    button {
+        font-size: 1em;
+        padding: 10px 20px;
+        border-radius: 20px;
+        border: none;
+        margin: 5px;
+        cursor: pointer;
+        background: #b11226;
+        color: white;
+        transition: transform 0.2s ease;
+    }
+
+    button:hover {
+        transform: scale(1.1);
+    }
+
+    .poem {
+        font-size: 1.1em;
+        color: #4a1c1c;
+        line-height: 1.8;
+        font-style: italic;
+    }
+</style>
+</head>
+
+<body>
+
+<!-- MAIN CARD -->
+<div class="card" id="mainCard">
+    <h1>🌹 For Edith 🌹</h1>
+    <div class="countdown" id="countdown"></div>
+    <p><em>Something special is opening for you ✨</em></p>
+
+    <div class="buttons">
+        <button onclick="showPoem()">Yes 💖</button>
+        <button onclick="showPoem()">Yes 😌</button>
+    </div>
+</div>
+
+<!-- POEM PAGE -->
+<div class="card" id="poemCard" style="display:none;">
+    <h1>🌹 Edith 🌹</h1>
+    <div class="poem">
+        You arrived like a rhythm I didn’t expect,<br>
+        A quiet connection, a calm kind of effect.<br><br>
+
+        Where days felt empty, you added meaning,<br>
+        A softer truth in every feeling.<br><br>
+
+        Your name lingers, warm and slow,<br>
+        Like petals learning how to grow.<br><br>
+
+        You changed the shape of ordinary time,<br>
+        Turned passing moments into something mine.<br><br>
+
+        Edith, you moved what stood still inside,<br>
+        A gentle strength I no longer hide.<br><br>
+
+        And if love is a choice I’ll choose again,<br>
+        I choose you — now, always, then. 💖<br><br>
+
+        <strong>Edith, will you be my Valentine? ❤️</strong><br><br>
+
+        — Spencer
+    </div>
+</div>
+
+<!-- MUSIC -->
+<audio id="music" autoplay loop>
+    <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    const music = document.getElementById("music");
+
+    // Hearts
+    const hearts = [];
+    for (let i = 0; i < 25; i++) {
+        const h = document.createElement("div");
+        h.className = "heart";
+        h.innerHTML = "💖";
+        h.style.left = Math.random() * 100 + "vw";
+        h.style.animationDuration = (6 + Math.random() * 6) + "s";
+        document.body.appendChild(h);
+        hearts.push(h);
+    }
+
+    // Rose petals
+    for (let i = 0; i < 20; i++) {
+        const p = document.createElement("div");
+        p.className = "petal";
+        p.innerHTML = "🌹";
+        p.style.left = Math.random() * 100 + "vw";
+        p.style.animationDuration = (8 + Math.random() * 6) + "s";
+        document.body.appendChild(p);
+    }
+
+    // Music sync animation
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const source = audioCtx.createMediaElementSource(music);
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+
+    source.connect(analyser);
+    analyser.connect(audioCtx.destination);
+
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+    function animateHearts() {
+        analyser.getByteFrequencyData(dataArray);
+        const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+        const scale = 1 + avg / 300;
+
+        hearts.forEach(h => h.style.transform = `scale(${scale})`);
+        requestAnimationFrame(animateHearts);
+    }
+
+    music.onplay = () => audioCtx.resume().then(animateHearts);
+
+    // Countdown
+    function updateCountdown() {
+        const now = new Date();
+        const valentines = new Date(now.getFullYear(), 1, 14);
+        if (now > valentines) valentines.setFullYear(now.getFullYear() + 1);
+
+        const diff = valentines - now;
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / (1000 * 60)) % 60);
+
+        document.getElementById("countdown").innerText =
+            `💘 Valentine’s Day in ${d} days, ${h} hours, ${m} minutes`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 60000);
+
+    // Show poem
+    function showPoem() {
+        document.getElementById("mainCard").style.display = "none";
+        document.getElementById("poemCard").style.display = "block";
+    }
+</script>
+
+</body>
+</html>
